@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>WeatherCompare</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script defer src="{{ url_for('static', filename='city-search.js') }}"></script>
+</head>
+<body>
+    <main class="weather-log">
+        <header class="page-header">
+            <p class="site-name">WeatherCompare</p>
+            <h1>Compare past weather</h1>
+            <p>Choose two cities and a completed month to get daily temperature and precipitation.</p>
+        </header>
+
+        {% if error %}
+        <p class="notice error" role="alert">{{ error }}</p>
+        {% endif %}
+        {% for message in get_flashed_messages() %}
+        <p class="notice" role="status">{{ message }}</p>
+        {% endfor %}
+
+        <div class="workspace">
+            <section class="selection" aria-labelledby="selection-title">
+                <h2 id="selection-title">Weather selection</h2>
+                <form id="weather-form" action="{{ url_for('get_weather') }}" method="post">
+                    <div class="form-row">
+                        {% for name, label in [('city_a', 'First city'), ('city_b', 'Second city')] %}
+                        {% set city = city_inputs[loop.index0] %}
+                        <div class="city-search" data-search-url="{{ url_for('cities') }}">
+                            <label for="{{ name }}_search">{{ label }}</label>
+                            <input id="{{ name }}_search" class="city-query" type="text"
+                                   value="{{ city.label }}" placeholder="Search by city name"
+                                   role="combobox" aria-autocomplete="list" aria-expanded="false"
+                                   aria-controls="{{ name }}_matches" autocomplete="off" maxlength="200"
+                                   required>
+                            <input class="city-token" type="hidden" name="{{ name }}" value="{{ city.token }}">
+                            <ul id="{{ name }}_matches" class="city-matches" role="listbox"
+                                aria-label="{{ label }} matches" hidden></ul>
+                            <p class="city-status" role="status" hidden></p>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-row date-fields">
+                        <div>
+                            <label for="month">Month</label>
+                            <select id="month" name="month" required>
+                                {% for number, name in months %}
+                                <option value="{{ number }}" {% if number|string == month %}selected{% endif %}>{{ name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label for="year">Year</label>
+                            <select id="year" name="year" required>
+                                {% for number in years %}
+                                <option value="{{ number }}" {% if number|string == year %}selected{% endif %}>{{ number }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <button class="button primary" type="submit">Get weather data</button>
+                </form>
+            </section>
+
+            <aside class="comparison" aria-labelledby="comparison-title">
+                <h2 id="comparison-title">Current comparison</h2>
+                {% if row_count %}
+                <dl>
+                    <div>
+                        <dt>Month</dt>
+                        <dd>{{ comparison_month }}</dd>
+                    </div>
+                    <div>
+                        <dt>Cities</dt>
+                        <dd>
+                            <ul>
+                                {% for city in comparison_cities %}
+                                <li>{{ city }}</li>
+                                {% endfor %}
+                            </ul>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Daily rows</dt>
+                        <dd>{{ row_count }}</dd>
+                    </div>
+                </dl>
+                <a class="button secondary" href="{{ url_for('download_csv') }}">Save CSV</a>
+                {% else %}
+                <p class="empty-comparison">Get weather data to start a comparison.</p>
+                {% endif %}
+            </aside>
+        </div>
+
+        <footer class="page-footer">
+            <a href="https://open-meteo.com/">Weather data by Open-Meteo</a>
+            <a href="https://www.geonames.org/">Place names from GeoNames</a>
+        </footer>
+    </main>
+</body>
+</html>

@@ -1,6 +1,10 @@
 import csv
 import os
 import secrets
+import time
+
+from analysis import analyze_comparison
+from charts import generate_charts
 from calendar import month_name
 from dataclasses import asdict, replace
 from datetime import date, timedelta
@@ -160,3 +164,37 @@ def download_csv():
         "Content-Disposition": f'attachment; filename="{filename}"',
         "Cache-Control": "no-store",
     })
+
+@app.get("/results")
+def results():
+    rows = current_comparison()
+    if not rows:
+        flash("Get weather data before viewing results.")
+        return redirect(url_for("index"), code=303)
+
+    analysis_data = analyze_comparison(rows)
+    if analysis_data is None:
+        flash("Could not analyze the current weather data. Try fetching again.")
+        return redirect(url_for("index"), code=303)
+
+    comparison_id = session.get("comparison_id", "default")
+    charts_dir = Path(app.static_folder) / "charts" / comparison_id
+    chart_files = generate_charts(analysis_data, charts_dir, file_prefix="weather")
+    cache_bust = int(time.time())
+
+    return render_template(
+        "results.html",
+        period_label=analysis_data["period_label"],
+        cities=analysis_data["cities"],
+        city_stats=analysis_data["city_stats"],
+        temp_chart_url=url_for(
+            "static",
+            filename=f"charts/{comparison_id}/{chart_files['temp_chart_filename']}",
+            v=cache_bust,
+        ),
+        precip_chart_url=url_for(
+            "static",
+            filename=f"charts/{comparison_id}/{chart_files['precip_chart_filename']}",
+            v=cache_bust,
+        ),
+    )

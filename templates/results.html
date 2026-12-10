@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>WeatherCompare — Results</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="weather-log">
+        <header class="page-header">
+            <p class="site-name">WeatherCompare</p>
+            <h1>Weather comparison results</h1>
+            <p>{{ period_label }} — {{ cities | join(" vs. ") }}</p>
+        </header>
+
+        {% for message in get_flashed_messages() %}
+        <p class="notice" role="status">{{ message }}</p>
+        {% endfor %}
+
+        <section aria-labelledby="stats-title">
+            <h2 id="stats-title">Monthly summary statistics</h2>
+            <div class="form-row">
+                {% for stat in city_stats %}
+                <article class="comparison">
+                    <h3>{{ stat.city }}</h3>
+                    <dl>
+                        <div>
+                            <dt>Average temperature</dt>
+                            <dd>{{ "%.1f"|format(stat.avg_temp_c) }} °C</dd>
+                        </div>
+                        <div>
+                            <dt>Highest temperature</dt>
+                            <dd>{{ "%.1f"|format(stat.max_temp_c) }} °C ({{ stat.max_temp_date }})</dd>
+                        </div>
+                        <div>
+                            <dt>Lowest temperature</dt>
+                            <dd>{{ "%.1f"|format(stat.min_temp_c) }} °C ({{ stat.min_temp_date }})</dd>
+                        </div>
+                        <div>
+                            <dt>Total precipitation</dt>
+                            <dd>{{ "%.1f"|format(stat.total_precip_mm) }} mm</dd>
+                        </div>
+                        <div>
+                            <dt>Daily mean temp trend</dt>
+                            <dd>{{ "%+.3f"|format(stat.temp_trend_c_per_day) }} °C/day</dd>
+                        </div>
+                    </dl>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section aria-labelledby="charts-title">
+            <h2 id="charts-title">Charts</h2>
+            <div>
+                <h3>Daily mean temperature</h3>
+                <img src="{{ temp_chart_url }}" alt="Daily mean temperature comparison chart for {{ cities | join(' and ') }} in {{ period_label }}">
+            </div>
+            <div>
+                <h3>Total monthly precipitation</h3>
+                <img src="{{ precip_chart_url }}" alt="Total monthly precipitation comparison chart for {{ cities | join(' and ') }} in {{ period_label }}">
+            </div>
+        </section>
+
+        <div class="form-row">
+            <a class="button primary" href="{{ url_for('index') }}">Back to selection</a>
+            <a class="button secondary" href="{{ url_for('download_csv') }}">Save CSV</a>
+        </div>
+
+        <footer class="page-footer">
+            <a href="https://open-meteo.com/">Weather data by Open-Meteo</a>
+            <a href="https://www.geonames.org/">Place names from GeoNames</a>
+        </footer>
+    </main>
+</body>
+</html>

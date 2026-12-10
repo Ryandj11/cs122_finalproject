@@ -33,3 +33,36 @@ This will be used to build the data selection page and allow users to save and r
 Arman will use pandas to calculate each city's average temperature, highest temperature, lowest temperature, and total precipitation for the selected month.
 Arman will use Matplotlib to create a line chart comparing daily temperatures and a bar chart comparing total precipitation.
 Arman will also build the results page, with chart titles, labeled axes, units, and legends where needed.
+
+## Running on macOS
+
+1. Clone the repository and open the project directory in Terminal:
+
+   ```bash
+   git clone <repository-url>
+   cd cs122_finalproject
+   ```
+
+2. Create and activate a virtual environment:
+
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   ```
+
+3. Install packages
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. Start Flask app
+   ```bash
+   flask --app app run
+   ```
+
+## Future Plans
+
+1. More weather variables like adding wind speed, humidity, etc.
+
+2. Interactive charts and saved comparison presets. Support interactive hovering and multi-city comparisons (three or more locations).
